@@ -6,12 +6,12 @@
 
 **Blocked by:** 05 (Edit Products)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The Minimum Stock can be set on creation, changed later, and removed with `null`
-- [ ] It follows the same rules as a quantity: greater than 0, at most 1,000,000, whole for `pcs`, up to three decimal places for other units; anything else gets 400
-- [ ] `GET /products` shows each Product's Minimum Stock, or `null` if it has none, and `needsReorder`
-- [ ] `needsReorder` is `true` when the Stock is below the Minimum Stock, and `false` when it is equal or above
-- [ ] `needsReorder` is always `false` for a Product without a Minimum Stock
-- [ ] Changing the unit to `pcs` gets 400 if the resulting Minimum Stock is fractional; sending a whole one or `null` in the same request is accepted
-- [ ] Products created before this ticket keep working and have no Minimum Stock
+- [x] The Minimum Stock can be set on creation, changed later, and removed with `null`
+- [x] It follows the same rules as a quantity: greater than 0, at most 1,000,000, whole for `pcs`, up to three decimal places for other units; anything else gets 400
+- [x] `GET /products` shows each Product's Minimum Stock, or `null` if it has none, and `needsReorder`
+- [x] `needsReorder` is `true` when the Stock is below the Minimum Stock, and `false` when it is equal or above
+- [x] `needsReorder` is always `false` for a Product without a Minimum Stock
+- [x] Changing the unit to `pcs` gets 400 if the resulting Minimum Stock is fractional; sending a whole one or `null` in the same request is accepted
+- [x] Products created before this ticket keep working and have no Minimum Stock
