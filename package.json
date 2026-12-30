@@ -11,6 +11,8 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=.env dist/server.js",
     "employee:create": "node --env-file-if-exists=.env src/cli/create-employee.ts",
+    "employee:change-password": "node --env-file-if-exists=.env src/cli/change-password.ts",
+    "employee:deactivate": "node --env-file-if-exists=.env src/cli/deactivate-employee.ts",
     "test": "vitest run",
     "typecheck": "tsc",
     "lint": "biome check ."

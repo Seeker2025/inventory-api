@@ -23,12 +23,12 @@ export function registerLoginRoute(
     if (retryAfter !== undefined) {
       return reply.code(429).header("retry-after", retryAfter).send({ error: "Too Many Requests" });
     }
-    const employee = await verifyCredentials(db, username, password);
-    if (!employee) return reply.code(401).send({ error: "Unauthorized" });
-    const token = createSession(db, employee.id, readSessionCookie(request));
+    const verified = await verifyCredentials(db, username, password);
+    const token = verified && createSession(db, verified, readSessionCookie(request));
+    if (!token) return reply.code(401).send({ error: "Unauthorized" });
     attempts.reset(username, request.ip);
     setSessionCookie(reply, token, { secure: cookieSecure });
-    return employee;
+    return verified.employee;
   });
 }
 

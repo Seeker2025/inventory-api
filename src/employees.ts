@@ -1,11 +1,18 @@
 import { eq } from "drizzle-orm";
-import type { Database } from "./db/client.ts";
+import type { Database, Transaction } from "./db/client.ts";
 import { employees } from "./db/schema.ts";
 import { hashPassword, unmatchablePasswordHash, verifyPassword } from "./passwords.ts";
+import { deleteEmployeeSessions } from "./sessions.ts";
 
 export interface Employee {
   id: number;
   username: string;
+}
+
+export interface VerifiedCredentials {
+  employee: Employee;
+  /** The hash that the password was verified against. */
+  passwordHash: string;
 }
 
 /** Throws an error with a message for the Owner if the Employee can't be created. */
@@ -28,19 +35,70 @@ export async function createEmployee(
   return employee;
 }
 
-/** Returns the Employee these credentials belong to, or `undefined` if they are wrong. */
+/**
+ * Replaces the Employee's password and ends all of their Sessions.
+ * Throws an error with a message for the Owner if that can't be done.
+ */
+export async function changePassword(
+  db: Database,
+  username: string,
+  password: string,
+): Promise<Employee> {
+  requireValidPassword(password);
+  const passwordHash = await hashPassword(password);
+  return db.transaction(
+    (tx) => {
+      const employee = requireActiveEmployee(tx, username);
+      tx.update(employees).set({ passwordHash }).where(eq(employees.id, employee.id)).run();
+      deleteEmployeeSessions(tx, employee.id);
+      return employee;
+    },
+    { behavior: "immediate" },
+  );
+}
+
+/**
+ * Stops the Employee from logging in and ends all of their Sessions. Their record is kept.
+ * Throws an error with a message for the Owner if that can't be done.
+ */
+export function deactivateEmployee(db: Database, username: string): Employee {
+  return db.transaction(
+    (tx) => {
+      const employee = requireActiveEmployee(tx, username);
+      tx.update(employees)
+        .set({ deactivatedAt: new Date() })
+        .where(eq(employees.id, employee.id))
+        .run();
+      deleteEmployeeSessions(tx, employee.id);
+      return employee;
+    },
+    { behavior: "immediate" },
+  );
+}
+
+/** Returns `undefined` if the credentials are wrong or the Employee is deactivated. */
 export async function verifyCredentials(
   db: Database,
   username: string,
   password: string,
-): Promise<Employee | undefined> {
-  const employee = isValidUsername(username)
-    ? db.select().from(employees).where(eq(employees.username, username.toLowerCase())).get()
-    : undefined;
+): Promise<VerifiedCredentials | undefined> {
+  const employee = findEmployee(db, username);
   // An unknown username takes as long as a wrong password, so timing doesn't reveal who exists.
   const passwordHash = employee?.passwordHash ?? unmatchablePasswordHash;
   const passwordMatches = await verifyPassword(password, passwordHash);
-  if (!employee || !passwordMatches) return undefined;
+  if (!employee || employee.deactivatedAt || !passwordMatches) return undefined;
+  return { employee: { id: employee.id, username: employee.username }, passwordHash };
+}
+
+function findEmployee(db: Database | Transaction, username: string) {
+  if (!isValidUsername(username)) return undefined;
+  return db.select().from(employees).where(eq(employees.username, username.toLowerCase())).get();
+}
+
+function requireActiveEmployee(tx: Transaction, username: string): Employee {
+  const employee = findEmployee(tx, username);
+  if (!employee) throw new Error(`There is no Employee with the username "${username}"`);
+  if (employee.deactivatedAt) throw new Error(`Employee "${employee.username}" is deactivated`);
   return { id: employee.id, username: employee.username };
 }
 

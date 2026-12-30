@@ -129,6 +129,7 @@ The Owner manages access on the server with three CLI commands: create an Employ
 - Changing a password or deactivating an Employee deletes all of that Employee's Sessions in the same transaction as the change.
 - When stdin is a terminal, the password is requested at a hidden prompt and must be entered twice. When it isn't, the password is read from stdin with no prompt or repetition, and one trailing line break is dropped. A password is never accepted as an argument.
 - The commands use the same database setting as the server and apply pending migrations first, so that the first Employee can be created before the server has ever run.
+- Changing the password of a Deactivated Employee, or deactivating them again, is refused with a clear message and a non-zero exit code, and changes nothing. This keeps the original deactivation time and doesn't suggest that a new password restores access.
 - An invalid or taken username, an unknown Employee, an invalid password or mismatched entries produce a clear message and a non-zero exit code, and change nothing.
 - The logic of each command is separate from argument parsing and prompting, so that tests can call it directly.
 
