@@ -6,13 +6,13 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `POST /products` creates a Product and returns it with its id
-- [ ] `GET /products` returns all Products ordered by name
-- [ ] The name is trimmed and must be 1 to 200 characters; two Products may share a name
-- [ ] The SKU must be 1 to 64 characters: Latin letters, digits, `.`, `_`, `-` and `/`; it is stored and returned in upper case
-- [ ] An SKU that is already taken, in any case, gets 409 with an explanation
-- [ ] The unit must be `pcs`, `kg`, `l` or `m`
-- [ ] Missing or invalid data gets 400 and creates nothing
-- [ ] Both routes return 401 without a valid Session
+- [x] `POST /products` creates a Product and returns it with its id
+- [x] `GET /products` returns all Products ordered by name
+- [x] The name is trimmed and must be 1 to 200 characters; two Products may share a name
+- [x] The SKU must be 1 to 64 characters: Latin letters, digits, `.`, `_`, `-` and `/`; it is stored and returned in upper case
+- [x] An SKU that is already taken, in any case, gets 409 with an explanation
+- [x] The unit must be `pcs`, `kg`, `l` or `m`
+- [x] Missing or invalid data gets 400 and creates nothing
+- [x] Both routes return 401 without a valid Session
