@@ -1,19 +1,32 @@
 import type { FastifyInstance } from "fastify";
+import type { Database } from "./db/client.ts";
+import type { Employee } from "./employees.ts";
+import { readSessionCookie } from "./session-cookie.ts";
+import { findSessionEmployee } from "./sessions.ts";
 
 declare module "fastify" {
   interface FastifyContextConfig {
     /** Makes the route available without authentication. */
     public?: boolean;
   }
+  interface FastifyRequest {
+    /** The Employee who is logged in. Always `null` on public routes. */
+    employee: Employee | null;
+  }
 }
 
 /**
- * Refuses every request, including ones to unknown URLs, unless its route is marked as public.
+ * Refuses every request without a valid Session, including ones to unknown URLs, unless its route is
+ * marked as public. Public routes never look up a Session, so they work without the database.
  * Malformed URLs never get this far: Fastify rejects them itself, before any hook or handler runs.
  */
-export function requireAuthentication(app: FastifyInstance): void {
+export function requireAuthentication(app: FastifyInstance, db: Database): void {
+  app.decorateRequest("employee", null);
   app.addHook("onRequest", async (request, reply) => {
     if (request.routeOptions.config?.public === true) return;
-    return reply.code(401).send({ error: "Unauthorized" });
+    const token = readSessionCookie(request);
+    const employee = token && findSessionEmployee(db, token);
+    if (!employee) return reply.code(401).send({ error: "Unauthorized" });
+    request.employee = employee;
   });
 }
