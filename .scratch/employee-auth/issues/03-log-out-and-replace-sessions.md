@@ -6,11 +6,11 @@ Spec: `.scratch/employee-auth/spec.md` (API contract, Sessions).
 
 **Blocked by:** 02 (Create an Employee and log in)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `POST /logout` returns `204`, clears the cookie and deletes the current Session; the old cookie then gets `401`
-- [ ] The Employee's other Sessions keep working after logout
-- [ ] `POST /logout` without a valid Session returns `401`
-- [ ] A successful login with an existing Session cookie ends that Session and creates a new one
-- [ ] A failed login leaves the existing Session working
-- [ ] A successful login deletes all expired Sessions from the database
+- [x] `POST /logout` returns `204`, clears the cookie and deletes the current Session; the old cookie then gets `401`
+- [x] The Employee's other Sessions keep working after logout
+- [x] `POST /logout` without a valid Session returns `401`
+- [x] A successful login with an existing Session cookie ends that Session and creates a new one
+- [x] A failed login leaves the existing Session working
+- [x] A successful login deletes all expired Sessions from the database
