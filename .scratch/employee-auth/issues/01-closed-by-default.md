@@ -6,10 +6,10 @@ Spec: `.scratch/employee-auth/spec.md` (Access rule).
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `GET /health` returns `200` without authentication, and still returns `503` when the database is unavailable
-- [ ] A newly registered route with no marking returns `401`, and its handler doesn't run
-- [ ] A route explicitly marked as public is available without authentication
-- [ ] A request to an unknown URL returns `401`, with the same body as any other `401`
-- [ ] The rule is enforced in one place for the whole application, not per route
+- [x] `GET /health` returns `200` without authentication, and still returns `503` when the database is unavailable
+- [x] A newly registered route with no marking returns `401`, and its handler doesn't run
+- [x] A route explicitly marked as public is available without authentication
+- [x] A request to an unknown URL returns `401`, with the same body as any other `401`
+- [x] The rule is enforced in one place for the whole application, not per route
