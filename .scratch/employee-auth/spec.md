@@ -1,6 +1,6 @@
 # Employee authentication
 
-Status: ready-for-agent
+Status: done
 
 Terms such as Employee, Deactivated Employee, Owner and Session are used as defined in `GLOSSARY.md`.
 
