@@ -6,15 +6,15 @@
 
 **Blocked by:** 01 (Create and list Products)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `POST /products/:id/receipts` records a Receipt and returns it with its id, type, quantity, note, time and author (id and username)
-- [ ] The author is the logged-in Employee and the time is set by the server; neither can be set by the request
-- [ ] `GET /products` shows the Stock of every Product, including zero for those without Movements
-- [ ] The quantity must be a number greater than 0 and at most 1,000,000
-- [ ] A fractional quantity gets 400 for `pcs`; for `kg`, `l` and `m` up to three decimal places are accepted
-- [ ] More than three decimal places gets 400 and isn't rounded
-- [ ] Fractions are summed exactly: Receipts of 0.1 and 0.2 give a Stock of 0.3
-- [ ] The note is optional and at most 500 characters
-- [ ] Invalid data gets 400 and records nothing
-- [ ] An unknown Product gets 404, and a request without a valid Session gets 401
+- [x] `POST /products/:id/receipts` records a Receipt and returns it with its id, type, quantity, note, time and author (id and username)
+- [x] The author is the logged-in Employee and the time is set by the server; neither can be set by the request
+- [x] `GET /products` shows the Stock of every Product, including zero for those without Movements
+- [x] The quantity must be a number greater than 0 and at most 1,000,000
+- [x] A fractional quantity gets 400 for `pcs`; for `kg`, `l` and `m` up to three decimal places are accepted
+- [x] More than three decimal places gets 400 and isn't rounded
+- [x] Fractions are summed exactly: Receipts of 0.1 and 0.2 give a Stock of 0.3
+- [x] The note is optional and at most 500 characters
+- [x] Invalid data gets 400 and records nothing
+- [x] An unknown Product gets 404, and a request without a valid Session gets 401
