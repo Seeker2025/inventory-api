@@ -6,13 +6,13 @@
 
 **Blocked by:** 03 (Movement history), which is used to check that a refused Write-off leaves no trace
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `POST /products/:id/write-offs` records a Write-off and returns it in the same form as a Receipt
-- [ ] The Write-off lowers the Stock and appears in the Product's history with its type and author
-- [ ] A Write-off that exceeds the Stock gets 409 with an explanation and the available Stock; the Stock and the history stay unchanged
-- [ ] A Write-off of the entire Stock succeeds and leaves it at zero
-- [ ] When several Write-offs sent together exceed the Stock, only those that fit are recorded
-- [ ] The Stock check and the insert run in one `immediate` transaction
-- [ ] The quantity and the note follow the same rules as in a Receipt
-- [ ] An unknown Product gets 404, and a request without a valid Session gets 401
+- [x] `POST /products/:id/write-offs` records a Write-off and returns it in the same form as a Receipt
+- [x] The Write-off lowers the Stock and appears in the Product's history with its type and author
+- [x] A Write-off that exceeds the Stock gets 409 with an explanation and the available Stock; the Stock and the history stay unchanged
+- [x] A Write-off of the entire Stock succeeds and leaves it at zero
+- [x] When several Write-offs sent together exceed the Stock, only those that fit are recorded
+- [x] The Stock check and the insert run in one `immediate` transaction
+- [x] The quantity and the note follow the same rules as in a Receipt
+- [x] An unknown Product gets 404, and a request without a valid Session gets 401
