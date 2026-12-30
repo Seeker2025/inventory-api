@@ -6,13 +6,13 @@ Spec: `.scratch/employee-auth/spec.md` (Schema, Sessions, CLI).
 
 **Blocked by:** 02 (Create an Employee and log in)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] After a password change, all of the Employee's previous cookies get `401`, the old password no longer works and the new one does
-- [ ] After deactivation, all of the Employee's previous cookies get `401`, and login returns the same `401` as a wrong password
-- [ ] Each command changes the record and deletes the Sessions in one transaction
-- [ ] A login started before a password change or deactivation can't create a Session after it
-- [ ] Other Employees' Sessions are not affected
-- [ ] A Deactivated Employee's username can't be used for a new Employee
-- [ ] The password is entered in the same way as in the create command
-- [ ] An unknown Employee, an invalid password or mismatched entries produce a clear message and a non-zero exit code, and change nothing
+- [x] After a password change, all of the Employee's previous cookies get `401`, the old password no longer works and the new one does
+- [x] After deactivation, all of the Employee's previous cookies get `401`, and login returns the same `401` as a wrong password
+- [x] Each command changes the record and deletes the Sessions in one transaction
+- [x] A login started before a password change or deactivation can't create a Session after it
+- [x] Other Employees' Sessions are not affected
+- [x] A Deactivated Employee's username can't be used for a new Employee
+- [x] The password is entered in the same way as in the create command
+- [x] An unknown Employee, an invalid password or mismatched entries produce a clear message and a non-zero exit code, and change nothing
