@@ -1,9 +1,12 @@
+import { and, desc, eq, lt } from "drizzle-orm";
 import type { Database } from "./db/client.ts";
-import { movements } from "./db/schema.ts";
+import { employees, movements } from "./db/schema.ts";
 import type { Employee } from "./employees.ts";
 import type { Product, Unit } from "./products.ts";
 import { fromThousandths, isValidQuantity, toThousandths } from "./quantities.ts";
 import { characterCount } from "./text.ts";
+
+const HISTORY_PAGE_SIZE = 50;
 
 /** Fields that follow the rules. Get them from `parseMovementFields`. */
 export interface MovementFields {
@@ -48,6 +51,31 @@ export function recordReceipt(
     })
     .returning()
     .get();
+  return toMovement(row, author);
+}
+
+/**
+ * Returns up to 50 of the Product's Movements, newest first.
+ * With `before`, returns only the ones older than the Movement with that id.
+ */
+export function listMovements(db: Database, product: Product, before?: number): Movement[] {
+  // Movements are never deleted, so a newer one always has a higher id.
+  const isOlder = before === undefined ? undefined : lt(movements.id, before);
+  return db
+    .select({
+      movement: movements,
+      author: { id: employees.id, username: employees.username },
+    })
+    .from(movements)
+    .innerJoin(employees, eq(employees.id, movements.employeeId))
+    .where(and(eq(movements.productId, product.id), isOlder))
+    .orderBy(desc(movements.id))
+    .limit(HISTORY_PAGE_SIZE)
+    .all()
+    .map(({ movement, author }) => toMovement(movement, author));
+}
+
+function toMovement(row: typeof movements.$inferSelect, author: Employee): Movement {
   return {
     id: row.id,
     type: row.type,

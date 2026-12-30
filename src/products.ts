@@ -1,6 +1,7 @@
 import { eq, sum } from "drizzle-orm";
 import type { Database } from "./db/client.ts";
 import { movements, products, UNITS } from "./db/schema.ts";
+import { parseId } from "./ids.ts";
 import { fromThousandths } from "./quantities.ts";
 import { characterCount } from "./text.ts";
 
@@ -52,13 +53,9 @@ export function createProduct(db: Database, fields: ProductFields): ProductWithS
 
 /** Takes the id as it is in the URL. Returns `undefined` if no Product has it. */
 export function findProduct(db: Database, id: string): Product | undefined {
-  // `Number` also accepts other forms, such as "0x1" and "1.0".
-  if (!/^[1-9][0-9]*$/.test(id)) return undefined;
-  return db
-    .select()
-    .from(products)
-    .where(eq(products.id, Number(id)))
-    .get();
+  const productId = parseId(id);
+  if (productId === undefined) return undefined;
+  return db.select().from(products).where(eq(products.id, productId)).get();
 }
 
 /**
