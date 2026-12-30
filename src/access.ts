@@ -1,4 +1,4 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Database } from "./db/client.ts";
 import type { Employee } from "./employees.ts";
 import { readSessionCookie } from "./session-cookie.ts";
@@ -29,4 +29,10 @@ export function requireAuthentication(app: FastifyInstance, db: Database): void 
     if (!employee) return reply.code(401).send({ error: "Unauthorized" });
     request.employee = employee;
   });
+}
+
+/** Returns the logged-in Employee. Only for routes that aren't public. */
+export function loggedInEmployee(request: FastifyRequest): Employee {
+  if (!request.employee) throw new Error("The route is public, so nobody is logged in");
+  return request.employee;
 }

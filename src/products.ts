@@ -1,5 +1,8 @@
+import { eq, sum } from "drizzle-orm";
 import type { Database } from "./db/client.ts";
-import { products, UNITS } from "./db/schema.ts";
+import { movements, products, UNITS } from "./db/schema.ts";
+import { fromThousandths } from "./quantities.ts";
+import { characterCount } from "./text.ts";
 
 export type Unit = (typeof UNITS)[number];
 
@@ -13,6 +16,10 @@ export interface ProductFields {
 
 export interface Product extends ProductFields {
   id: number;
+}
+
+export interface ProductWithStock extends Product {
+  stock: number;
 }
 
 /** Compares names in the application because SQLite ignores letter case only in Latin letters. */
@@ -32,24 +39,50 @@ export function parseProductFields(body: unknown): ProductFields | undefined {
 }
 
 /** Returns `undefined` and creates nothing if the SKU is already taken. */
-export function createProduct(db: Database, fields: ProductFields): Product | undefined {
-  return db
+export function createProduct(db: Database, fields: ProductFields): ProductWithStock | undefined {
+  const product = db
     .insert(products)
     .values(fields)
     .onConflictDoNothing({ target: products.sku })
     .returning()
     .get();
+  // Drizzle's types don't say so, but nothing is returned when the insert is skipped.
+  return product && { ...product, stock: 0 };
 }
 
-/** Returns all Products ordered by name. Those that share a name are in the order of creation. */
-export function listProducts(db: Database): Product[] {
-  const all = db.select().from(products).orderBy(products.id).all();
+/** Takes the id as it is in the URL. Returns `undefined` if no Product has it. */
+export function findProduct(db: Database, id: string): Product | undefined {
+  // `Number` also accepts other forms, such as "0x1" and "1.0".
+  if (!/^[1-9][0-9]*$/.test(id)) return undefined;
+  return db
+    .select()
+    .from(products)
+    .where(eq(products.id, Number(id)))
+    .get();
+}
+
+/**
+ * Returns all Products with their Stock, ordered by name.
+ * Those that share a name are in the order of creation.
+ */
+export function listProducts(db: Database): ProductWithStock[] {
+  const rows = db
+    .select({ product: products, stockThousandths: sum(movements.quantityThousandths) })
+    .from(products)
+    .leftJoin(movements, eq(movements.productId, products.id))
+    .groupBy(products.id)
+    .orderBy(products.id)
+    .all();
+  const all = rows.map(({ product, stockThousandths }) => ({
+    ...product,
+    // The sum is `null` for a Product without Movements.
+    stock: fromThousandths(Number(stockThousandths ?? 0)),
+  }));
   return all.sort((a, b) => nameCollator.compare(a.name, b.name));
 }
 
 function isValidName(name: string): boolean {
-  // Counts characters outside the Basic Multilingual Plane, such as emoji, once and not twice.
-  const length = [...name].length;
+  const length = characterCount(name);
   return length >= 1 && length <= 200;
 }
 

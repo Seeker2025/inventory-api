@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const employees = sqliteTable("employees", {
   id: integer().primaryKey(),
@@ -29,3 +29,24 @@ export const products = sqliteTable("products", {
   sku: text().notNull().unique(),
   unit: text({ enum: UNITS }).notNull(),
 });
+
+/** Rows are only ever added: a Movement is never changed or deleted. */
+export const movements = sqliteTable(
+  "movements",
+  {
+    id: integer().primaryKey(),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id),
+    type: text({ enum: ["receipt"] }).notNull(),
+    /** In whole thousandths of the Product's unit, so that sums are exact. */
+    quantityThousandths: integer("quantity_thousandths").notNull(),
+    note: text(),
+    recordedAt: integer("recorded_at", { mode: "timestamp_ms" }).notNull(),
+    /** The Employee who recorded the Movement. */
+    employeeId: integer("employee_id")
+      .notNull()
+      .references(() => employees.id),
+  },
+  (table) => [index("movements_product_id_index").on(table.productId)],
+);

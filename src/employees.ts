@@ -3,6 +3,7 @@ import type { Database, Transaction } from "./db/client.ts";
 import { employees } from "./db/schema.ts";
 import { hashPassword, unmatchablePasswordHash, verifyPassword } from "./passwords.ts";
 import { deleteEmployeeSessions } from "./sessions.ts";
+import { characterCount } from "./text.ts";
 
 export interface Employee {
   id: number;
@@ -116,8 +117,7 @@ function requireValidUsername(username: string): void {
 }
 
 function requireValidPassword(password: string): void {
-  // Counts characters outside the Basic Multilingual Plane, such as emoji, once and not twice.
-  const length = [...password].length;
+  const length = characterCount(password);
   if (length < 12 || length > 128) {
     throw new Error("Password must be 12 to 128 characters");
   }
