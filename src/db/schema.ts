@@ -30,6 +30,8 @@ export const products = sqliteTable("products", {
   /** Always in upper case. */
   sku: text().notNull().unique(),
   unit: text({ enum: UNITS }).notNull(),
+  /** In whole thousandths of the unit. Empty if the Product has no Minimum Stock. */
+  minimumStockThousandths: integer("minimum_stock_thousandths"),
 });
 
 /** Rows are only ever added: a Movement is never changed or deleted. */

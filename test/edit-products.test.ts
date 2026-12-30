@@ -7,6 +7,7 @@ let cookie: string;
 
 const greenTea = { name: "Green tea", sku: "TEA-1", unit: "kg" };
 const blackTea = { name: "Black tea", sku: "TEA-2", unit: "pcs" };
+const withoutMinimumStock = { minimumStock: null, needsReorder: false };
 
 beforeEach(async () => {
   await createEmployee(context.db, "anna", PASSWORD);
@@ -49,9 +50,12 @@ test.each([
     const response = await editProduct(id, changes);
 
     expect(response.statusCode).toBe(200);
-    const expected = { id, ...greenTea, ...changes, stock: 0 };
+    const expected = { id, ...greenTea, ...changes, stock: 0, ...withoutMinimumStock };
     expect(response.json()).toEqual(expected);
-    expect(await listProducts()).toEqual([{ id: other, ...blackTea, stock: 0 }, expected]);
+    expect(await listProducts()).toEqual([
+      { id: other, ...blackTea, stock: 0, ...withoutMinimumStock },
+      expected,
+    ]);
   },
 );
 
@@ -86,7 +90,7 @@ test.each([
   const response = await editProduct(id, changes);
 
   expect(response.statusCode).toBe(400);
-  expect(await listProducts()).toEqual([{ id, ...greenTea, stock: 0 }]);
+  expect(await listProducts()).toEqual([{ id, ...greenTea, stock: 0, ...withoutMinimumStock }]);
 });
 
 test.each(["{", "", "null"])("a change with the body %j gets 400", async (payload) => {
@@ -131,7 +135,13 @@ test("a Product can be sent its own SKU in any letter case", async () => {
     const response = await editProduct(id, { name: "White tea", sku });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ id, ...greenTea, name: "White tea", stock: 0 });
+    expect(response.json()).toEqual({
+      id,
+      ...greenTea,
+      name: "White tea",
+      stock: 0,
+      ...withoutMinimumStock,
+    });
   }
 });
 
@@ -166,7 +176,14 @@ test("the name and the SKU of a Product with Movements can be changed, along wit
   const response = await editProduct(id, { name: "White tea", sku: "TEA-9", unit: "kg" });
 
   expect(response.statusCode).toBe(200);
-  expect(response.json()).toEqual({ id, name: "White tea", sku: "TEA-9", unit: "kg", stock: 1.5 });
+  expect(response.json()).toEqual({
+    id,
+    name: "White tea",
+    sku: "TEA-9",
+    unit: "kg",
+    stock: 1.5,
+    ...withoutMinimumStock,
+  });
   expect(await listProducts()).toEqual([response.json()]);
 });
 
@@ -187,7 +204,7 @@ test("an unknown Product gets 404", async () => {
     const response = await editProduct(unknown, { name: "White tea" });
     expect(response.statusCode, `id ${unknown}`).toBe(404);
   }
-  expect(await listProducts()).toEqual([{ id, ...greenTea, stock: 0 }]);
+  expect(await listProducts()).toEqual([{ id, ...greenTea, stock: 0, ...withoutMinimumStock }]);
 });
 
 test("a change without a valid Session gets 401 and isn't made", async () => {
@@ -198,5 +215,5 @@ test("a change without a valid Session gets 401 and isn't made", async () => {
   expect((await patch(context.app, url, changes)).statusCode).toBe(401);
   expect((await patch(context.app, url, changes, "session=unknown")).statusCode).toBe(401);
 
-  expect(await listProducts()).toEqual([{ id, ...greenTea, stock: 0 }]);
+  expect(await listProducts()).toEqual([{ id, ...greenTea, stock: 0, ...withoutMinimumStock }]);
 });

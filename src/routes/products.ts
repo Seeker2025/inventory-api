@@ -26,7 +26,7 @@ export function registerProductRoutes(app: FastifyInstance, db: Database): void 
   app.patch<{ Params: { id: string } }>("/products/:id", async (request, reply) => {
     const product = findProduct(db, request.params.id);
     if (!product) return reply.code(404).send({ error: "Not Found" });
-    const changes = parseProductChanges(request.body);
+    const changes = parseProductChanges(request.body, product);
     if (!changes) return reply.code(400).send({ error: "Bad Request" });
     const result = updateProduct(db, product, changes);
     if (!result.updated) {

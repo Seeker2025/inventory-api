@@ -31,7 +31,9 @@ test("an Employee creates a Product and sees it in the list", async () => {
     name: "Green tea",
     sku: "TEA-1",
     unit: "kg",
+    minimumStock: null,
     stock: 0,
+    needsReorder: false,
   });
   expect(await listProducts()).toEqual([created.json()]);
 });
