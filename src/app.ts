@@ -15,7 +15,8 @@ export function buildApp(
   db: Database,
   { cookieSecure = true, ...fastifyOptions }: AppOptions = {},
 ): FastifyInstance {
-  const app = Fastify(fastifyOptions);
+  // The reverse proxy is on the same machine; nobody else may choose their address in X-Forwarded-For.
+  const app = Fastify({ trustProxy: "loopback", ...fastifyOptions });
   requireAuthentication(app, db);
   registerHealthRoute(app, db);
   registerLoginRoute(app, db, { cookieSecure });

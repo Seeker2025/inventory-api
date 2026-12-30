@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { Database } from "../db/client.ts";
 import { verifyCredentials } from "../employees.ts";
+import { LoginAttempts } from "../login-attempts.ts";
 import { readSessionCookie, setSessionCookie } from "../session-cookie.ts";
 import { createSession } from "../sessions.ts";
 
@@ -13,12 +14,19 @@ export function registerLoginRoute(
   db: Database,
   { cookieSecure }: LoginOptions,
 ): void {
+  const attempts = new LoginAttempts();
   app.post("/login", { config: { public: true } }, async (request, reply) => {
     const credentials = parseCredentials(request.body);
     if (!credentials) return reply.code(400).send({ error: "Bad Request" });
-    const employee = await verifyCredentials(db, credentials.username, credentials.password);
+    const { username, password } = credentials;
+    const retryAfter = attempts.tryAttempt(username, request.ip);
+    if (retryAfter !== undefined) {
+      return reply.code(429).header("retry-after", retryAfter).send({ error: "Too Many Requests" });
+    }
+    const employee = await verifyCredentials(db, username, password);
     if (!employee) return reply.code(401).send({ error: "Unauthorized" });
     const token = createSession(db, employee.id, readSessionCookie(request));
+    attempts.reset(username, request.ip);
     setSessionCookie(reply, token, { secure: cookieSecure });
     return employee;
   });
