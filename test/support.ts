@@ -47,3 +47,7 @@ export function get(app: App, url: string, cookie?: string) {
 export function post(app: App, url: string, payload: object, cookie?: string) {
   return app.inject({ method: "POST", url, headers: cookie ? { cookie } : {}, payload });
 }
+
+export function patch(app: App, url: string, payload: object, cookie?: string) {
+  return app.inject({ method: "PATCH", url, headers: cookie ? { cookie } : {}, payload });
+}
