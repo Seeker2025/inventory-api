@@ -155,5 +155,6 @@ test("an unknown username is limited in the same way as an existing one", async 
 
   expect(unknown.statusCode).toBe(429);
   expect(unknown.body).toBe(existing.body);
-  expect(unknown.headers).toEqual(existing.headers);
+  // The responses may be sent in different seconds.
+  expect(unknown.headers).toEqual({ ...existing.headers, date: expect.any(String) });
 });
