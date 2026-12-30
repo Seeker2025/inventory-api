@@ -6,15 +6,15 @@
 
 **Blocked by:** 02 (Record Receipts and see Stock)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `PATCH /products/:id` changes only the fields that were sent and returns the Product
-- [ ] Each field follows the same rules as on creation; invalid data gets 400
-- [ ] The name and the SKU can be changed even after the Product has Movements
-- [ ] An SKU taken by another Product, in any case, gets 409 with an explanation
-- [ ] A Product can be sent its own SKU, in any case, without a conflict
-- [ ] The unit can be changed while the Product has no Movements
-- [ ] Changing the unit of a Product with Movements gets 409 with an explanation; sending its current unit is accepted
-- [ ] A refused request changes none of the fields
-- [ ] The check for Movements and the change run in one `immediate` transaction
-- [ ] An unknown Product gets 404, and a request without a valid Session gets 401
+- [x] `PATCH /products/:id` changes only the fields that were sent and returns the Product
+- [x] Each field follows the same rules as on creation; invalid data gets 400
+- [x] The name and the SKU can be changed even after the Product has Movements
+- [x] An SKU taken by another Product, in any case, gets 409 with an explanation
+- [x] A Product can be sent its own SKU, in any case, without a conflict
+- [x] The unit can be changed while the Product has no Movements
+- [x] Changing the unit of a Product with Movements gets 409 with an explanation; sending its current unit is accepted
+- [x] A refused request changes none of the fields
+- [x] The check for Movements and the change run in one `immediate` transaction
+- [x] An unknown Product gets 404, and a request without a valid Session gets 401
