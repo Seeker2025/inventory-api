@@ -50,6 +50,42 @@ test("an Employee can have several Sessions at once", async () => {
   expect((await get(context.app, "/me", computer)).statusCode).toBe(200);
 });
 
+test("logging in again in the same browser replaces its Session", async () => {
+  const otherDevice = await sessionCookie();
+  const before = await sessionCookie();
+
+  const after = cookieFrom(await logIn(context.app, "anna", PASSWORD, before));
+
+  expect((await get(context.app, "/me", before)).statusCode).toBe(401);
+  expect((await get(context.app, "/me", after)).statusCode).toBe(200);
+  expect((await get(context.app, "/me", otherDevice)).statusCode).toBe(200);
+});
+
+test("a failed login leaves the browser's Session working", async () => {
+  const cookie = await sessionCookie();
+
+  const failed = await logIn(context.app, "anna", "wrong horse battery", cookie);
+
+  expect(failed.statusCode).toBe(401);
+  expect(failed.headers["set-cookie"]).toBeUndefined();
+  expect((await get(context.app, "/me", cookie)).statusCode).toBe(200);
+});
+
+test("a successful login deletes all expired Sessions and no others", async () => {
+  await createEmployee(context.db, "boris", PASSWORD);
+  const expired = await sessionCookie();
+  vi.setSystemTime(LOGIN_TIME + 1);
+  const stillValid = await sessionCookie();
+
+  vi.setSystemTime(SEVEN_DAYS_LATER);
+  await logIn(context.app, "boris", PASSWORD);
+
+  expect((await get(context.app, "/me", stillValid)).statusCode).toBe(200);
+  // Back when the expired Session would still be valid, so a 401 means that it was deleted.
+  vi.setSystemTime(LOGIN_TIME + 1);
+  expect((await get(context.app, "/me", expired)).statusCode).toBe(401);
+});
+
 test("the cookie is protected, applies to the whole site and expires with the Session", async () => {
   const [cookie] = (await logIn(context.app, "anna", PASSWORD)).cookies;
 

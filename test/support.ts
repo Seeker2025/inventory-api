@@ -24,8 +24,14 @@ export function useTestApp(): { db: Database; app: App } {
   return context;
 }
 
-export function logIn(app: App, username: string, password: string) {
-  return app.inject({ method: "POST", url: "/login", payload: { username, password } });
+/** Pass a cookie to log in from a browser that already has one. */
+export function logIn(app: App, username: string, password: string, cookie?: string) {
+  const headers = cookie ? { cookie } : {};
+  return app.inject({ method: "POST", url: "/login", headers, payload: { username, password } });
+}
+
+export function logOut(app: App, cookie?: string) {
+  return app.inject({ method: "POST", url: "/logout", headers: cookie ? { cookie } : {} });
 }
 
 /** Returns the response's cookie as a browser would send it back. */

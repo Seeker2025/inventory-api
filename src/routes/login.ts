@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { Database } from "../db/client.ts";
 import { verifyCredentials } from "../employees.ts";
-import { setSessionCookie } from "../session-cookie.ts";
+import { readSessionCookie, setSessionCookie } from "../session-cookie.ts";
 import { createSession } from "../sessions.ts";
 
 export interface LoginOptions {
@@ -18,7 +18,8 @@ export function registerLoginRoute(
     if (!credentials) return reply.code(400).send({ error: "Bad Request" });
     const employee = await verifyCredentials(db, credentials.username, credentials.password);
     if (!employee) return reply.code(401).send({ error: "Unauthorized" });
-    setSessionCookie(reply, createSession(db, employee.id), { secure: cookieSecure });
+    const token = createSession(db, employee.id, readSessionCookie(request));
+    setSessionCookie(reply, token, { secure: cookieSecure });
     return employee;
   });
 }
