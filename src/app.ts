@@ -5,6 +5,7 @@ import { registerHealthRoute } from "./routes/health.ts";
 import { registerLoginRoute } from "./routes/login.ts";
 import { registerLogoutRoute } from "./routes/logout.ts";
 import { registerMeRoute } from "./routes/me.ts";
+import { registerProductRoutes } from "./routes/products.ts";
 
 export interface AppOptions extends FastifyServerOptions {
   /** Whether browsers send the Session cookie over HTTPS only. On by default. */
@@ -22,5 +23,6 @@ export function buildApp(
   registerLoginRoute(app, db, { cookieSecure });
   registerLogoutRoute(app, db, { cookieSecure });
   registerMeRoute(app);
+  registerProductRoutes(app, db);
   return app;
 }

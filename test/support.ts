@@ -43,3 +43,7 @@ export function cookieFrom(response: Awaited<ReturnType<typeof logIn>>): string 
 export function get(app: App, url: string, cookie?: string) {
   return app.inject({ method: "GET", url, headers: cookie ? { cookie } : {} });
 }
+
+export function post(app: App, url: string, payload: object, cookie?: string) {
+  return app.inject({ method: "POST", url, headers: cookie ? { cookie } : {}, payload });
+}

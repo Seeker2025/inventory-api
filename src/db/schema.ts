@@ -19,3 +19,13 @@ export const sessions = sqliteTable("sessions", {
     .references(() => employees.id),
   expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
 });
+
+export const UNITS = ["pcs", "kg", "l", "m"] as const;
+
+export const products = sqliteTable("products", {
+  id: integer().primaryKey(),
+  name: text().notNull(),
+  /** Always in upper case. */
+  sku: text().notNull().unique(),
+  unit: text({ enum: UNITS }).notNull(),
+});
