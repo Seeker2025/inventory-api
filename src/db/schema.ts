@@ -22,6 +22,8 @@ export const sessions = sqliteTable("sessions", {
 
 export const UNITS = ["pcs", "kg", "l", "m"] as const;
 
+export const MOVEMENT_TYPES = ["receipt", "write-off"] as const;
+
 export const products = sqliteTable("products", {
   id: integer().primaryKey(),
   name: text().notNull(),
@@ -38,7 +40,7 @@ export const movements = sqliteTable(
     productId: integer("product_id")
       .notNull()
       .references(() => products.id),
-    type: text({ enum: ["receipt"] }).notNull(),
+    type: text({ enum: MOVEMENT_TYPES }).notNull(),
     /** In whole thousandths of the Product's unit, so that sums are exact. */
     quantityThousandths: integer("quantity_thousandths").notNull(),
     note: text(),

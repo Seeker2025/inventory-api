@@ -1,12 +1,14 @@
 import { and, desc, eq, lt } from "drizzle-orm";
-import type { Database } from "./db/client.ts";
-import { employees, movements } from "./db/schema.ts";
+import type { Database, Transaction } from "./db/client.ts";
+import { employees, type MOVEMENT_TYPES, movements } from "./db/schema.ts";
 import type { Employee } from "./employees.ts";
-import type { Product, Unit } from "./products.ts";
+import { getStock, type Product, type Unit } from "./products.ts";
 import { fromThousandths, isValidQuantity, toThousandths } from "./quantities.ts";
 import { characterCount } from "./text.ts";
 
 const HISTORY_PAGE_SIZE = 50;
+
+export type MovementType = (typeof MOVEMENT_TYPES)[number];
 
 /** Fields that follow the rules. Get them from `parseMovementFields`. */
 export interface MovementFields {
@@ -17,12 +19,15 @@ export interface MovementFields {
 
 export interface Movement extends MovementFields {
   id: number;
-  type: "receipt";
+  type: MovementType;
   /** When the Movement was recorded. */
   time: Date;
   /** The Employee who recorded the Movement. */
   author: Employee;
 }
+
+export type WriteOffResult =
+  { recorded: true; writeOff: Movement } | { recorded: false; availableStock: number };
 
 /** Returns `undefined` if any field breaks its rules, which for the quantity depend on the unit. */
 export function parseMovementFields(body: unknown, unit: Unit): MovementFields | undefined {
@@ -36,22 +41,31 @@ export function parseMovementFields(body: unknown, unit: Unit): MovementFields |
 export function recordReceipt(
   db: Database,
   product: Product,
-  { quantity, note }: MovementFields,
+  fields: MovementFields,
   author: Employee,
 ): Movement {
-  const row = db
-    .insert(movements)
-    .values({
-      productId: product.id,
-      type: "receipt",
-      quantityThousandths: toThousandths(quantity),
-      note,
-      recordedAt: new Date(),
-      employeeId: author.id,
-    })
-    .returning()
-    .get();
-  return toMovement(row, author);
+  return insertMovement(db, "receipt", product, fields, author);
+}
+
+/**
+ * Records nothing if the quantity exceeds the Product's Stock.
+ * The fields must have been parsed for the Product's unit.
+ */
+export function recordWriteOff(
+  db: Database,
+  product: Product,
+  fields: MovementFields,
+  author: Employee,
+): WriteOffResult {
+  return db.transaction(
+    (tx) => {
+      const availableStock = getStock(tx, product);
+      if (fields.quantity > availableStock) return { recorded: false, availableStock };
+      return { recorded: true, writeOff: insertMovement(tx, "write-off", product, fields, author) };
+    },
+    // Takes the write lock before the check, so that simultaneous Write-offs can't both pass it.
+    { behavior: "immediate" },
+  );
 }
 
 /**
@@ -73,6 +87,28 @@ export function listMovements(db: Database, product: Product, before?: number): 
     .limit(HISTORY_PAGE_SIZE)
     .all()
     .map(({ movement, author }) => toMovement(movement, author));
+}
+
+function insertMovement(
+  db: Database | Transaction,
+  type: MovementType,
+  product: Product,
+  { quantity, note }: MovementFields,
+  author: Employee,
+): Movement {
+  const row = db
+    .insert(movements)
+    .values({
+      productId: product.id,
+      type,
+      quantityThousandths: toThousandths(quantity),
+      note,
+      recordedAt: new Date(),
+      employeeId: author.id,
+    })
+    .returning()
+    .get();
+  return toMovement(row, author);
 }
 
 function toMovement(row: typeof movements.$inferSelect, author: Employee): Movement {

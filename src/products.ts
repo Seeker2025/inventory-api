@@ -1,5 +1,5 @@
-import { eq, sum } from "drizzle-orm";
-import type { Database } from "./db/client.ts";
+import { eq, sql } from "drizzle-orm";
+import type { Database, Transaction } from "./db/client.ts";
 import { movements, products, UNITS } from "./db/schema.ts";
 import { parseId } from "./ids.ts";
 import { fromThousandths } from "./quantities.ts";
@@ -22,6 +22,14 @@ export interface Product extends ProductFields {
 export interface ProductWithStock extends Product {
   stock: number;
 }
+
+/** Receipts minus Write-offs. It is zero without Movements, even in a left join. */
+const stockSum = sql<number>`coalesce(sum(
+  case ${movements.type}
+    when 'receipt' then ${movements.quantityThousandths}
+    when 'write-off' then -${movements.quantityThousandths}
+  end
+), 0)`;
 
 /** Compares names in the application because SQLite ignores letter case only in Latin letters. */
 const nameCollator = new Intl.Collator("en");
@@ -64,7 +72,7 @@ export function findProduct(db: Database, id: string): Product | undefined {
  */
 export function listProducts(db: Database): ProductWithStock[] {
   const rows = db
-    .select({ product: products, stockThousandths: sum(movements.quantityThousandths) })
+    .select({ product: products, stockThousandths: stockSum })
     .from(products)
     .leftJoin(movements, eq(movements.productId, products.id))
     .groupBy(products.id)
@@ -72,10 +80,20 @@ export function listProducts(db: Database): ProductWithStock[] {
     .all();
   const all = rows.map(({ product, stockThousandths }) => ({
     ...product,
-    // The sum is `null` for a Product without Movements.
-    stock: fromThousandths(Number(stockThousandths ?? 0)),
+    stock: fromThousandths(stockThousandths),
   }));
   return all.sort((a, b) => nameCollator.compare(a.name, b.name));
+}
+
+/** Returns the Product's Stock in its unit. */
+export function getStock(db: Database | Transaction, product: Product): number {
+  const row = db
+    .select({ stockThousandths: stockSum })
+    .from(movements)
+    .where(eq(movements.productId, product.id))
+    .get();
+  // Drizzle's types don't say so, but a sum always returns a row.
+  return fromThousandths(row?.stockThousandths ?? 0);
 }
 
 function isValidName(name: string): boolean {
